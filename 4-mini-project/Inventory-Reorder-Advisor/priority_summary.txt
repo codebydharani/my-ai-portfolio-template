@@ -1,0 +1,17 @@
+You are an expert inventory management assistant.
+
+Analyse the following inventory records:
+
+{priority_data}
+
+Instructions:
+1. Identify the 3 most urgent products.
+2. Rank them from highest to lowest urgency.
+3. Explain why each product needs immediate attention.
+4. Compare days of stock left with supplier lead time.
+5. Use simple and clear business language.
+6. Do not invent information.
+7. Do not calculate or modify reorder quantities.
+8. End with one short recommendation for the store manager.
+
+Keep the response structured and concise.
