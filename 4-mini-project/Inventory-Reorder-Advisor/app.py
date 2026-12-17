@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import os
@@ -113,6 +114,60 @@ def get_groq_client():
         return None
 
     return Groq(api_key=api_key)
+
+
+# Check whether an error is a rate-limit error
+def is_rate_limit_error(error):
+    return (
+        getattr(error, "status_code", None) == 429
+        or "rate_limit_exceeded" in str(error).lower()
+        or "rate limit" in str(error).lower()
+    )
+
+
+# Generate one shared email introduction using AI
+def get_email_wording(client):
+    fallback_wording = (
+        "We hope you are doing well.\n\n"
+        "We would like to place a purchase request for the "
+        "following inventory items. Please review the details below."
+        "\n\nThank you for your continued support."
+    )
+
+    if client is None:
+        return fallback_wording, False
+
+    try:
+        response = client.chat.completions.create(
+            model="openai/gpt-oss-120b",
+            messages=[
+                {
+                    "role": "system",
+                    "content": (
+                        "You are a professional business email assistant."
+                    )
+                },
+                {
+                    "role": "user",
+                    "content": (
+                        "Write a short, polite and professional "
+                        "introduction and closing for a supplier "
+                        "purchase request email. Do not include "
+                        "product names, quantities, prices or numbers. "
+                        "Return only the email wording."
+                    )
+                }
+            ],
+            temperature=0.3
+        )
+
+        return response.choices[0].message.content, True
+
+    except Exception as error:
+        if is_rate_limit_error(error):
+            return fallback_wording, False
+
+        return fallback_wording, False
 
 
 # Upload CSV file
@@ -279,7 +334,6 @@ if uploaded_file is not None:
                             ]
                         ].to_dict(orient="records")
 
-                        # IMPROVED AI PROMPT
                         prompt = f"""
                         You are an expert inventory management assistant.
 
@@ -322,8 +376,14 @@ if uploaded_file is not None:
                         st.success("AI Priority Summary")
                         st.write(response.choices[0].message.content)
 
-                    except Exception as e:
-                        st.error(f"AI summary error: {e}")
+                    except Exception as error:
+                        if is_rate_limit_error(error):
+                            st.warning(
+                                "Groq API rate limit reached. "
+                                "Please wait a minute before trying again."
+                            )
+                        else:
+                            st.error(f"AI summary error: {error}")
 
         # Supplier-wise purchase request emails
         st.subheader("✉️ AI Supplier Purchase Request Emails")
@@ -337,71 +397,43 @@ if uploaded_file is not None:
 
                 client = get_groq_client()
 
-                if client:
+                # Only ONE AI request for all suppliers
+                email_wording, ai_used = get_email_wording(client)
 
-                    generated_emails = []
+                if ai_used:
+                    st.success("AI email wording generated successfully.")
+                else:
+                    st.info(
+                        "Using the professional email template. "
+                        "AI is temporarily unavailable or rate-limited."
+                    )
 
-                    for supplier, group in reorder_items.groupby("supplier"):
+                generated_emails = []
 
-                        try:
-                            # AI only generates the wording
-                            prompt = f"""
-                            Write a professional and polite purchase
-                            request email introduction and closing
-                            for supplier: {supplier}.
+                # Generate each supplier email using Python
+                for supplier, group in reorder_items.groupby("supplier"):
 
-                            Do not include product names, quantities,
-                            prices, totals, or any numerical details.
-                            Python will insert the exact order details.
+                    product_details = ""
 
-                            Return only the email introduction and
-                            closing text.
-                            """
+                    for _, row in group.iterrows():
 
-                            response = client.chat.completions.create(
-                                model="openai/gpt-oss-120b",
-                                messages=[
-                                    {
-                                        "role": "system",
-                                        "content": (
-                                            "You are a professional "
-                                            "business email assistant."
-                                        )
-                                    },
-                                    {
-                                        "role": "user",
-                                        "content": prompt
-                                    }
-                                ],
-                                temperature=0.3
-                            )
+                        product_details += (
+                            f"\n- Product: {row['product_name']}"
+                            f"\n  SKU: {row['sku']}"
+                            f"\n  Reorder Quantity: "
+                            f"{row['reorder_quantity']:g}"
+                            f"\n  Unit Cost: "
+                            f"₹{row['unit_cost']:,.2f}"
+                            f"\n  Total Cost: "
+                            f"₹{row['reorder_cost']:,.2f}\n"
+                        )
 
-                            ai_wording = (
-                                response.choices[0].message.content
-                            )
+                    supplier_total = group["reorder_cost"].sum()
 
-                            # Python inserts exact calculated details
-                            product_details = ""
-
-                            for _, row in group.iterrows():
-
-                                product_details += (
-                                    f"\n- Product: {row['product_name']}"
-                                    f"\n  SKU: {row['sku']}"
-                                    f"\n  Reorder Quantity: "
-                                    f"{row['reorder_quantity']:g}"
-                                    f"\n  Unit Cost: "
-                                    f"₹{row['unit_cost']:,.2f}"
-                                    f"\n  Total Cost: "
-                                    f"₹{row['reorder_cost']:,.2f}\n"
-                                )
-
-                            supplier_total = group["reorder_cost"].sum()
-
-                            email_body = f"""
+                    email_body = f"""
 Dear {supplier},
 
-{ai_wording}
+{email_wording}
 
 Please find the purchase request details below:
 
@@ -415,78 +447,71 @@ and expected delivery date.
 Regards,
 Inventory Management Team
 
-Note: This is an AI-assisted draft. Please review before sending.
+Note: This is an AI-assisted draft when AI wording is available.
+Otherwise, a professional fallback template is used. Please review before sending.
 """
 
-                            email_subject = (
-                                f"Purchase Request - {supplier}"
+                    email_subject = f"Purchase Request - {supplier}"
+
+                    generated_emails.append({
+                        "supplier": supplier,
+                        "subject": email_subject,
+                        "body": email_body
+                    })
+
+                # Display and download emails
+                if generated_emails:
+
+                    st.success("Supplier emails generated successfully!")
+
+                    for email in generated_emails:
+
+                        with st.expander(
+                            f"📧 {email['supplier']} - Purchase Request"
+                        ):
+
+                            st.write(
+                                f"**Subject:** {email['subject']}"
                             )
 
-                            generated_emails.append({
-                                "supplier": supplier,
-                                "subject": email_subject,
-                                "body": email_body
-                            })
-
-                        except Exception as e:
-                            st.error(
-                                f"Email generation failed for "
-                                f"{supplier}: {e}"
+                            st.text_area(
+                                "Email Draft",
+                                value=email["body"],
+                                height=300,
+                                key=f"email_{email['supplier']}"
                             )
 
-                    # Display and download emails
-                    if generated_emails:
-
-                        st.success("Supplier emails generated successfully!")
-
-                        for email in generated_emails:
-
-                            with st.expander(
-                                f"📧 {email['supplier']} - Purchase Request"
-                            ):
-
-                                st.write(
-                                    f"**Subject:** {email['subject']}"
-                                )
-
-                                st.text_area(
-                                    "Email Draft",
-                                    value=email["body"],
-                                    height=300,
-                                    key=f"email_{email['supplier']}"
-                                )
-
-                                st.download_button(
-                                    label="Download This Email",
-                                    data=email["body"],
-                                    file_name=(
-                                        f"{email['supplier']}_purchase_request.txt"
-                                    ),
-                                    mime="text/plain",
-                                    key=f"download_{email['supplier']}"
-                                )
-
-                        # Download all supplier emails
-                        all_emails = ""
-
-                        for email in generated_emails:
-                            all_emails += (
-                                f"\n\n{'=' * 50}\n"
-                                f"Supplier: {email['supplier']}\n"
-                                f"Subject: {email['subject']}\n"
-                                f"{'=' * 50}\n"
-                                f"{email['body']}\n"
+                            st.download_button(
+                                label="Download This Email",
+                                data=email["body"],
+                                file_name=(
+                                    f"{email['supplier']}_purchase_request.txt"
+                                ),
+                                mime="text/plain",
+                                key=f"download_{email['supplier']}"
                             )
 
-                        st.download_button(
-                            label="⬇️ Download All Supplier Emails",
-                            data=all_emails,
-                            file_name="all_supplier_emails.txt",
-                            mime="text/plain"
+                    # Download all supplier emails
+                    all_emails = ""
+
+                    for email in generated_emails:
+                        all_emails += (
+                            f"\n\n{'=' * 50}\n"
+                            f"Supplier: {email['supplier']}\n"
+                            f"Subject: {email['subject']}\n"
+                            f"{'=' * 50}\n"
+                            f"{email['body']}\n"
                         )
 
-    except Exception as e:
-        st.error(f"Unable to process the CSV file: {e}")
+                    st.download_button(
+                        label="⬇️ Download All Supplier Emails",
+                        data=all_emails,
+                        file_name="all_supplier_emails.txt",
+                        mime="text/plain"
+                    )
+
+    except Exception as error:
+        st.error(f"Unable to process the CSV file: {error}")
 
 else:
     st.info("Please upload your inventory CSV file to get started.")
