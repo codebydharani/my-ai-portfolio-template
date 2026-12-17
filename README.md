@@ -28,3 +28,7 @@ An AI-powered inventory management application that helps businesses monitor sto
 
 ## Connect
 GitHub: [My GitHub Profile](https://github.com/)
+
+## 🌐 Live Portfolio
+
+🚀 **[View My Live AI Portfolio](https://my-ai-portfolio-template-nnwlnbhzr24uehmsehhysm.streamlit.app/)**
