@@ -1,0 +1,30 @@
+# My AI Portfolio
+
+Welcome to my AI and Software Development Portfolio!
+
+I am a Computer Science Engineering student interested in Python, Artificial Intelligence, and software development.
+
+## Skills
+- Python
+- Java
+- SQL
+- Streamlit
+- Generative AI
+- Git and GitHub
+
+## Projects
+
+### 1. Inventory Reorder Advisor
+An AI-powered inventory management application that helps businesses monitor stock levels, calculate reorder quantities, and generate supplier purchase request emails.
+
+**Technologies:** Python, Pandas, Streamlit, Groq API.
+
+**Project Folder:** `4-mini-project/Inventory-Reorder-Advisor`
+
+## Learning Goals
+- Improve problem-solving and programming skills.
+- Build practical AI and software projects.
+- Explore Generative AI and Machine Learning.
+
+## Connect
+GitHub: [My GitHub Profile](https://github.com/)
