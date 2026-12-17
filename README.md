@@ -19,7 +19,7 @@ An AI-powered inventory management application that helps businesses monitor sto
 
 **Technologies:** Python, Pandas, Streamlit, Groq API.
 
-**Project Folder:** `4-mini-project/Inventory-Reorder-Advisor`
+**Project URL:** [Inventory Reorder Advisor](https://github.com/codebydharani/my-ai-portfolio-template/tree/main/4-mini-project/Inventory-Reorder-Advisor)
 
 ## Learning Goals
 - Improve problem-solving and programming skills.
