@@ -45,11 +45,13 @@ These are sample invoice records created for testing and demonstration of the AI
 invoice_text += page.extract_text() or ""
 
 ## Correction:
-
 if invoice_text.strip():
     st.text_area("Invoice Content", invoice_text, height=300)
 else:
-    st.warning("No selectable text found. This PDF may be scanned or image-based.")
+    st.warning(
+        "No selectable text found. "
+        "This PDF may be scanned or image-based."
+    )
 
 # Testing:
 
