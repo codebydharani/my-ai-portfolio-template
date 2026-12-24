@@ -5,7 +5,7 @@ This folder contains five prompt engineering examples. Each prompt demonstrates 
 ## Prompt List
 
 No.| Topic| File
-   |-------|-----
+|--|-------|-----
 01| Hindi Learning| "Prompt-1.md" (Prompt-1.md)
 02| Professional Email Writing| "Prompt-2.md" (Prompt-2.md)
 03| Python Coding and Debugging| "Prompt-3.md" (Prompt-3.md)
