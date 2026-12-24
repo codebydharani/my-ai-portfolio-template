@@ -35,3 +35,30 @@
 ## Note
 
 These are sample invoice records created for testing and demonstration of the AI Invoice Extraction project.
+
+## Bug Found and Fixed
+
+**Bug identified:** Some PDF files may not contain selectable text, especially scanned PDFs. The application could display an empty text area without explaining the reason.
+
+# Original code:
+
+invoice_text += page.extract_text() or ""
+
+## Correction:
+
+if invoice_text.strip():
+    st.text_area("Invoice Content", invoice_text, height=300)
+else:
+    st.warning("No selectable text found. This PDF may be scanned or image-based.")
+
+# Testing:
+
+- Tested with a PDF containing selectable text.
+- Checked the empty-text condition.
+- Confirmed that a warning is displayed when no text is extracted.
+
+# Result: The application now handles PDFs without extractable text more clearly.
+
+## Learning
+
+I learned how to identify an edge case, add conditional handling, and improve user feedback in a Python application.
