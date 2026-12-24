@@ -1,12 +1,12 @@
-Prompt 04: Project Planning
+# Prompt 04: Project Planning
 
-Task: Generate a project development plan.
+**Task:** Generate a project development plan.
 
-Weak prompt (before)
+## Weak prompt (before)
 
 Give me a software project idea and how to develop it.
 
-Improved prompt (after)
+## Improved prompt (after)
 
 ROLE: Act as an experienced software project mentor.
 
@@ -28,6 +28,7 @@ Use headings and numbered steps. Write in simple English for a beginner.
 Scores (1 to 5)
 
 Tool| Version| Relevance| Format| Tone| Accuracy
+|----|--------|----------|-------|-----|--------|
 ChatGPT| Before| 3| 3| 3| 3
 ChatGPT| After| 5| 5| 5| 4.5
 Gemini| Before| 3.5| 3.5| 3.5| 3.5
@@ -37,20 +38,20 @@ Claude| After| 5| 5| 5| 5
 Copilot| Before| 3.5| 3.5| 3.5| 3.5
 Copilot| After| 4.5| 5| 4.5| 5
 
-Failure observed
+## Failure observed
 
 - The original prompt was too broad.
 - It did not specify the project level or required technologies.
 
-Change made
+## Change made
 
 - Added role, task and student context.
 - Specified features, technologies, testing and deployment.
 
-Result after change
+## Result after change
 
 The improved prompt provides a more organized project development plan.
 
-Honest conclusion
+## Honest conclusion
 
 Clear project requirements help AI generate practical and structured development guidance.
