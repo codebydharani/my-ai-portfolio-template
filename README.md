@@ -1,5 +1,9 @@
 # My AI Portfolio
 
+**Name:** Bhavadharani
+
+**Course:** BE Computer Science and Engineering
+
 Welcome to my AI and Software Development Portfolio!
 
 I am a Computer Science Engineering student interested in Python, Artificial Intelligence, and software development.
@@ -8,6 +12,7 @@ I am a Computer Science Engineering student interested in Python, Artificial Int
 - Python
 - Java
 - SQL
+- Prompt Engineering
 - Streamlit
 - Generative AI
 - Git and GitHub
