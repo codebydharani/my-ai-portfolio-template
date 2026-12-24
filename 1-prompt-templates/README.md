@@ -31,7 +31,6 @@ FORMAT / AUDIENCE / TONE: json csv EXCEL
 ## Failure observed
 - Accuracy and relevance needed improvement.
 - Responses were sometimes too general.
-- 
 
 ## Change made
 - Improved the prompt with clear instructions.
