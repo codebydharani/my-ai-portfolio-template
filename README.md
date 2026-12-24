@@ -1,6 +1,6 @@
 # My AI Portfolio
 
-**Name:** Bhavadharani
+**Name:** Bhavadharani V
 
 **Course:** BE Computer Science and Engineering
 
