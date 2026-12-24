@@ -1,12 +1,12 @@
-Prompt 03: Python Coding and Debugging
+# Prompt 03: Python Coding and Debugging
 
-Task: Write and debug a Python program.
+**Task:** Write and debug a Python program.
 
-Weak prompt (before)
+## Weak prompt (before)
 
 Write a Python program to find errors in code.
 
-Improved prompt (after)
+## Improved prompt (after)
 
 ROLE: Act as an experienced Python programming tutor.
 
@@ -27,6 +27,7 @@ Provide code followed by a simple explanation suitable for a beginner.
 Scores (1 to 5)
 
 Tool| Version| Relevance| Format| Tone| Accuracy
+|-----|--------|---------|-------|-----|---------
 ChatGPT| Before| 3| 3| 3| 3
 ChatGPT| After| 5| 5| 5| 4.5
 Gemini| Before| 3.5| 3.5| 3.5| 3.5
@@ -36,20 +37,20 @@ Claude| After| 5| 5| 5| 5
 Copilot| Before| 3.5| 3.5| 3.5| 3.5
 Copilot| After| 4.5| 5| 4.5| 5
 
-Failure observed
+## Failure observed
 
 - The original prompt did not specify the programming language.
 - It did not request an explanation or corrected code.
 
-Change made
+## Change made
 
 - Specified Python, the task and beginner level.
 - Requested error identification and corrected code.
 
-Result after change
+## Result after change
 
 The improved prompt provides code with clearer explanations and debugging guidance.
 
-Honest conclusion
+## Honest conclusion
 
 Specific coding instructions help AI produce more useful beginner-friendly programs.
